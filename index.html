@@ -40,6 +40,7 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.12;letter-spacing:-.03em;font-
 .bad{color:var(--bad)!important}.warn{color:var(--warn)!important}.ok{color:var(--acc)!important}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .grid2 section{margin-top:20px}
+.kpis.mini{grid-template-columns:repeat(3,1fr)}
 .mini .kpi{display:flex;flex-direction:column;cursor:default}
 .mini .t{font-size:14px;font-weight:600;letter-spacing:-.01em}
 .mini .v{margin-top:8px}.mini .v small{font-size:15px;font-weight:600;color:var(--mut);margin-left:4px;letter-spacing:-.01em}
@@ -72,7 +73,7 @@ dialog h3{font-size:28px;letter-spacing:-.03em;margin-bottom:12px}
 dialog ol{padding-left:22px}dialog li{margin:12px 0;line-height:1.45}
 .close{background:var(--card2);color:var(--tx);padding:12px 22px;border-radius:980px;margin-top:20px;font-weight:500}
 footer{color:var(--mut);font-size:12px;text-align:center;margin-top:36px}
-@media (max-width:760px){header{padding:40px 0 20px}section{padding:24px 20px;border-radius:22px}.kpis,.staff{grid-template-columns:1fr 1fr;gap:10px}.grid2,.speed{grid-template-columns:1fr;gap:0}.kpi{padding:16px}.kpi .v{font-size:30px}.status{font-size:26px}dialog{padding:26px 22px}}
+@media (max-width:760px){.kpis.mini{grid-template-columns:1fr}header{padding:40px 0 20px}section{padding:24px 20px;border-radius:22px}.kpis,.staff{grid-template-columns:1fr 1fr;gap:10px}.grid2,.speed{grid-template-columns:1fr;gap:0}.kpi{padding:16px}.kpi .v{font-size:30px}.status{font-size:26px}dialog{padding:26px 22px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -82,7 +83,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;margin-top:36px}
 <header>
   <div class="eyebrow">Отчёт для коммерческого директора</div>
   <h1>Свой отдел продаж. Не больше людей — быстрее ответ.</h1>
-  <p class="lead"><b>Решение: да, гибрид.</b> Поток вырос почти вдвое, а первое касание занимает 8&nbsp;ч&nbsp;40&nbsp;мин. Людей у подрядчика хватает — 9,2 в смене при потребности 7. Нужна своя команда из 10–12 человек с вечерними сменами, подрядчик — только на дни запусков.</p>
+  <p class="lead"><b>Операционно — переходить.</b> Поток вырос почти вдвое, а первое касание занимает 8&nbsp;ч&nbsp;40&nbsp;мин. Людей у подрядчика хватает — 9,2 в смене при потребности 7: теряется скорость, а не мощность. Своя команда — 10 человек на графике 5/2, с резервом 12, смены под вечерний поток.<br><b>Финансово</b> — в данных нет стоимости подрядчика и своего отдела: сравнить перед решением.</p>
   <button class="btn" id="openRec">Показать рекомендацию</button>
 </header>
 
@@ -133,7 +134,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;margin-top:36px}
     <div class="kpi"><div class="v" id="loadV"></div><div class="l">полезных часов на человека (норма 7)</div></div>
     <div class="kpi"><div class="status" id="stV"></div><div class="l" id="stN"></div></div>
   </div>
-  <p class="note">Потребность берётся из выбранного периода выше.</p>
+  <p class="note">Потребность по данным — 48 полезных часов в день.</p>
 </section>
 </div>
 
@@ -144,7 +145,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;margin-top:36px}
     <div class="kpi"><div class="v">7</div><div class="l">в смене (48 ÷ 7 = 6,9)</div></div>
     <div class="kpi"><div class="v">8</div><div class="l">штат при 6 сменах в неделю (7 × 7 ÷ 6)</div></div>
     <div class="kpi"><div class="v">10</div><div class="l">базовый штат при графике 5/2 (7 × 7 ÷ 5 = 9,8)</div></div>
-    <div class="kpi hl"><div class="v">12</div><div class="l">с резервом +20% на отпуска, болезни и пики</div></div>
+    <div class="kpi hl"><div class="v">12</div><div class="l">с резервом +20% на отпуска, болезни и пики (допущение)</div></div>
   </div>
   <p class="note">Пики запуска (420–690 контактов, в 2,4–3,9 раза выше среднего за август) держать постоянным штатом невыгодно: на эти 2 дня оставляем подрядчика.</p>
 </section>
@@ -154,11 +155,11 @@ footer{color:var(--mut);font-size:12px;text-align:center;margin-top:36px}
 
 <dialog id="rec" aria-labelledby="recT">
   <h3 id="recT">Рекомендация</h3>
-  <p><b>Переходить на свой отдел, но поэтапно и гибридно.</b></p>
+  <p><b>Операционно — переходить, гибридно. Финансовое решение — после сравнения стоимости двух моделей: в данных её нет.</b></p>
   <ol>
-    <li><b>Команда 10 человек</b> на графике 5/2, резерв до 12. Не меньше половины смен приходится на 18:30–22:30, потому что в это время приходят 64% контактов.</li>
+    <li><b>Команда 10 человек</b> на графике 5/2, с резервом 12. Смены с упором на 18:30–22:30: в это время приходят 64% контактов.</li>
     <li><b>Сначала горячие заявки:</b> из них оплачивают 43% против 7% у тёплых. Стандарт: ответ человеком за 15 минут (сейчас так получают ответ 6%).</li>
-    <li><b>Автоматика только приветствует</b> и передаёт заявку человеку, а не заменяет его (сейчас 65% сообщений остаются только на автоответе).</li>
+    <li><b>Автоматика только приветствует</b> и сразу передаёт заявку человеку. Сейчас на 65% сообщений сначала отвечает только автоматика, а человек подключается позже или не подключается.</li>
     <li><b>Подрядчик остаётся на дни запусков</b> (до 690 контактов и 86 горячих заявок в день) как резерв на 2 дня пика.</li>
     <li><b>Как поймём, что сработало, через месяц:</b> медиана первого касания меньше 15 минут, доля начавших диалог растёт, оплата горячих заявок за 14 дней выше 43%.</li>
   </ol>
@@ -171,12 +172,11 @@ const F={warm:[['Начали диалог',64],['Оформили заказ и
          hot:[['Начали диалог',82],['Оформили заказ или внесли деньги',61],['Полностью оплатили за 14 дней',43]]};
 let p=2;
 const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:1});
-const need=i=>48*P[i].c/176;
+const NEED=48;
 const M=[
  {t:'Тёплые контакты',u:'в день',c:'var(--blue)',v:[92,127,176],f:x=>x},
  {t:'Горячие заявки',u:'в день',c:'var(--acc)',v:[9,14,18],f:x=>x},
- {t:'Контактов на заявку',u:'',c:'var(--warn)',v:[92/9,127/14,176/18],f:x=>fmt(x),inv:1},
- {t:'Часы работы',u:'ч в день',c:'#af52de',v:[need(0),need(1),need(2)],f:x=>fmt(x)}];
+ {t:'Контактов на заявку',u:'',c:'var(--warn)',v:[92/9,127/14,176/18],f:x=>fmt(x),inv:1}];
 function minis(){
   minisEl.innerHTML=M.map((m,k)=>{const max=Math.max(...m.v)*1.08,W=180,H=70;
     const bars=m.v.map((x,i)=>{const h=Math.max(4,x/max*H),bw=40,X=10+i*60;
@@ -194,9 +194,9 @@ function funnel(t){
   funNote.textContent=t==='hot'?'Горячие заявки оплачивают в 6 раз чаще тёплых (43 против 7): их скорость обработки важнее всего.':'Из 100 тёплых контактов полностью оплачивают 7. На одну горячую заявку в августе приходится ~9,8 контакта.';
 }
 function load(){
-  const m=+mgr.value,l=need(p)/m;mgrV.textContent=m;loadV.textContent=fmt(l)+' ч';
+  const m=+mgr.value,l=NEED/m;mgrV.textContent=m;loadV.textContent=fmt(l)+' ч';
   let st,cl,nt;
-  if(l>7){st='Дефицит';cl='bad';nt='нужно '+Math.ceil(need(p)/7)+' в смене, заявки будут ждать';}
+  if(l>7){st='Дефицит';cl='bad';nt='нужно '+Math.ceil(NEED/7)+' в смене, заявки будут ждать';}
   else if(l>=6){st='Баланс';cl='ok';nt='загрузка '+Math.round(l/7*100)+'%, запаса почти нет';}
   else{st='Резерв';cl='warn';nt='загрузка '+Math.round(l/7*100)+'%, есть запас на рост и пики';}
   stV.textContent=st;stV.className='status '+cl;stN.textContent=nt;loadV.className='v '+cl;
