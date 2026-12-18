@@ -40,6 +40,13 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.12;letter-spacing:-.03em;font-
 .bad{color:var(--bad)!important}.warn{color:var(--warn)!important}.ok{color:var(--acc)!important}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .grid2 section{margin-top:20px}
+.mini .kpi{display:flex;flex-direction:column;cursor:default}
+.mini .t{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.mini .v{margin-top:8px}.mini .v small{font-size:15px;font-weight:600;color:var(--mut);margin-left:4px;letter-spacing:-.01em}
+.mini svg{width:100%;height:auto;margin-top:auto;padding-top:14px;overflow:visible}
+.mini rect{cursor:pointer;transition:opacity .25s,height .4s cubic-bezier(.25,1,.5,1),y .4s cubic-bezier(.25,1,.5,1)}
+.mini text{font-size:11px;fill:var(--mut);font-family:inherit}
+.mini text.on{fill:var(--tx);font-weight:600}
 .chart{width:100%;height:auto;display:block;margin-top:16px}
 .legend{display:flex;gap:18px;color:var(--mut);font-size:13px;margin-top:8px;flex-wrap:wrap}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
@@ -81,19 +88,12 @@ footer{color:var(--mut);font-size:12px;text-align:center;margin-top:36px}
 
 <section aria-labelledby="h-flow">
   <div class="row">
-    <div><h2 id="h-flow"><span class="num">1.</span> Поток обращений</h2><div class="sub">Новые контакты и горячие заявки в день</div></div>
+    <div><h2 id="h-flow"><span class="num">1.</span> Поток обращений</h2><div class="sub">Три месяца по каждому показателю. Нажмите месяц или столбик</div></div>
     <div class="seg" role="group" aria-label="Период">
       <button data-p="0">Июнь</button><button data-p="1">Июль</button><button data-p="2" aria-pressed="true">Август</button>
     </div>
   </div>
-  <div class="kpis">
-    <div class="kpi"><div class="v" id="k1"></div><div class="l">тёплых контактов в день</div><div class="d" id="k1d"></div></div>
-    <div class="kpi"><div class="v" id="k2"></div><div class="l">горячих заявок в день</div><div class="d" id="k2d"></div></div>
-    <div class="kpi"><div class="v" id="k3"></div><div class="l">контактов на 1 горячую заявку</div></div>
-    <div class="kpi"><div class="v" id="k4"></div><div class="l">часов полезной работы в день</div><div class="d">пропорционально потоку, август = 48 ч</div></div>
-  </div>
-  <svg class="chart" id="chart" viewBox="0 0 640 220" role="img" aria-label="Динамика потока по месяцам"></svg>
-  <div class="legend"><span><span class="dot" style="background:var(--blue)"></span>тёплые контакты</span><span><span class="dot" style="background:var(--acc)"></span>горячие заявки (×5 для масштаба)</span></div>
+  <div class="kpis mini" id="minis"></div>
   <p class="note">Дни живого запуска: в среднем 420 контактов, пик 690, до 86 горячих заявок. Пик длится обычно 2 дня.</p>
 </section>
 
@@ -172,22 +172,23 @@ const F={warm:[['Начали диалог',64],['Оформили заказ и
 let p=2;
 const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:1});
 const need=i=>48*P[i].c/176;
-function kpis(){
-  const d=P[p],b=P[0];
-  k1.textContent=d.c;k2.textContent=d.h;k3.textContent=fmt(d.c/d.h);k4.textContent=fmt(need(p));
-  k1d.textContent=p?'+'+Math.round((d.c/b.c-1)*100)+'% к июню':'база';
-  k2d.textContent=p?'+'+Math.round((d.h/b.h-1)*100)+'% к июню':'база';
-  chart(); load();
+const M=[
+ {t:'Тёплые контакты',u:'в день',c:'var(--blue)',v:[92,127,176],f:x=>x},
+ {t:'Горячие заявки',u:'в день',c:'var(--acc)',v:[9,14,18],f:x=>x},
+ {t:'Контактов на заявку',u:'',c:'var(--warn)',v:[92/9,127/14,176/18],f:x=>fmt(x),inv:1},
+ {t:'Часы работы',u:'ч в день',c:'#af52de',v:[need(0),need(1),need(2)],f:x=>fmt(x)}];
+function minis(){
+  minisEl.innerHTML=M.map((m,k)=>{const max=Math.max(...m.v)*1.08,W=180,H=70;
+    const bars=m.v.map((x,i)=>{const h=Math.max(4,x/max*H),bw=40,X=10+i*60;
+      return `<rect data-i="${i}" x="${X}" y="${H-h}" width="${bw}" height="${h}" rx="7" fill="${m.c}" opacity="${i===p?1:.28}"><title>${P[i].n}: ${m.f(x)}</title></rect><text x="${X+bw/2}" y="${H+15}" text-anchor="middle" class="${i===p?'on':''}">${P[i].n.slice(0,3)}</text>`}).join('');
+    const d=p?Math.round((m.v[p]/m.v[0]-1)*100):null;
+    const dd=d===null?'база — июнь':(d>0?'+':'')+d+'% к июню';
+    return `<div class="kpi"><div class="t" style="color:${m.c}">${m.t}</div><div class="v">${m.f(m.v[p])}<small>${m.u}</small></div><div class="d" style="color:var(--mut)">${dd}</div><svg viewBox="0 0 190 88" role="img" aria-label="${m.t} по месяцам">${bars}</svg></div>`}).join('');
+  minisEl.querySelectorAll('rect').forEach(r=>r.onclick=()=>setP(+r.dataset.i));
 }
-function chart(){
-  const W=640,H=220,pad=34,bw=60,max=200,svg=document.getElementById('chart');let s='';
-  [0,50,100,150,200].forEach(v=>{const y=H-pad-(v/max)*(H-2*pad);s+=`<line x1="${pad}" x2="${W-10}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="4" y="${y+4}" fill="var(--mut)" font-size="11">${v}</text>`;});
-  P.forEach((d,i)=>{const x=pad+40+i*190,a=i===p?1:.35,hc=(d.c/max)*(H-2*pad),hh=(d.h*5/max)*(H-2*pad);
-    s+=`<rect x="${x}" y="${H-pad-hc}" width="${bw}" height="${hc}" rx="8" fill="var(--blue)" opacity="${a}"/><text x="${x+bw/2}" y="${H-pad-hc-6}" fill="var(--tx)" font-size="13" text-anchor="middle" opacity="${a}">${d.c}</text>`;
-    s+=`<rect x="${x+bw+8}" y="${H-pad-hh}" width="${bw}" height="${hh}" rx="8" fill="var(--acc)" opacity="${a}"/><text x="${x+bw*1.5+8}" y="${H-pad-hh-6}" fill="var(--tx)" font-size="13" text-anchor="middle" opacity="${a}">${d.h}</text>`;
-    s+=`<text x="${x+bw+4}" y="${H-10}" fill="${i===p?'var(--tx)':'var(--mut)'}" font-size="13" text-anchor="middle" font-weight="${i===p?700:400}">${d.n}</text>`;});
-  svg.innerHTML=s;
-}
+function setP(i){p=i;document.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.p===p));kpis();}
+const minisEl=document.getElementById('minis');
+function kpis(){ minis(); load(); }
 function funnel(t){
   funnelEl.innerHTML=F[t].map(([l,v])=>`<div class="step"><div class="lab"><span>${l}</span><span>${v}</span></div><div class="bar" style="width:${v}%;background:${t==='hot'?'var(--acc)':'var(--blue)'}">${v}</div></div>`).join('');
   funNote.textContent=t==='hot'?'Горячие заявки оплачивают в 6 раз чаще тёплых (43 против 7): их скорость обработки важнее всего.':'Из 100 тёплых контактов полностью оплачивают 7. На одну горячую заявку в августе приходится ~9,8 контакта.';
@@ -201,7 +202,7 @@ function load(){
   stV.textContent=st;stV.className='status '+cl;stN.textContent=nt;loadV.className='v '+cl;
 }
 const funnelEl=document.getElementById('funnel');
-document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{p=+b.dataset.p;document.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',x===b));kpis();});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setP(+b.dataset.p));
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));funnel(b.dataset.f);});
 document.querySelectorAll('[data-p]').forEach(x=>x.hasAttribute('aria-pressed')||x.setAttribute('aria-pressed','false'));
 document.querySelectorAll('[data-f]').forEach(x=>x.hasAttribute('aria-pressed')||x.setAttribute('aria-pressed','false'));
