@@ -1,0 +1,24 @@
+name: telegram-bot
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: telegram-bot
+  cancel-in-progress: true
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: git identity
+        run: |
+          git config user.name "iloyou-bot"
+          git config user.email "actions@users.noreply.github.com"
+      - name: run bot
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: python3 bot/poll.py
