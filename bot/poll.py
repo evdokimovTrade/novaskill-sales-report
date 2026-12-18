@@ -25,14 +25,18 @@ def send(chat_id, text):
 
 
 def save(rows):
-    with open(CSV, "a", newline="", encoding="utf-8") as f:
-        csv.writer(f).writerows(rows)
-    subprocess.run(["git", "add", CSV], check=True)
-    subprocess.run(["git", "commit", "-qm", f"email: +{len(rows)}"], check=True)
-    for _ in range(3):
-        if subprocess.run(["git", "push", "-q"]).returncode == 0:
-            return
-        subprocess.run(["git", "pull", "-q", "--rebase"])
+    """Пишет строки поверх свежего main: репозиторий могли обновить, пока бот работал."""
+    for _ in range(5):
+        subprocess.run(["git", "fetch", "-q", "origin", "main"], check=True)
+        subprocess.run(["git", "reset", "-q", "--hard", "origin/main"], check=True)
+        with open(CSV, "a", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows(rows)
+        subprocess.run(["git", "add", CSV], check=True)
+        subprocess.run(["git", "commit", "-qm", f"email: +{len(rows)}"], check=True)
+        if subprocess.run(["git", "push", "-q", "origin", "HEAD:main"]).returncode == 0:
+            return True
+        time.sleep(2)
+    return False
 
 
 def main():
@@ -62,10 +66,12 @@ def main():
             frm = msg.get("from", {})
             when = datetime.now(timezone(timedelta(hours=7))).strftime("%d.%m.%Y %H:%M:%S")
             user = "@" + frm["username"] if frm.get("username") else ""
-            rows += [[when, e.lower(), user] for e in emails]
-            send(chat, "Записал в таблицу: " + ", ".join(emails))
-        if rows:
-            save(rows)
+            rows.append((chat, [[when, e.lower(), user] for e in emails], emails))
+        for chat, r, emails in rows:
+            if save(r):
+                send(chat, "Записал в таблицу: " + ", ".join(emails) + ". В Google Таблице строка появится в течение часа.")
+            else:
+                send(chat, "Не получилось записать, попробуйте ещё раз через минуту.")
 
 
 if __name__ == "__main__":
