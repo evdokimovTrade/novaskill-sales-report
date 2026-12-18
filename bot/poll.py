@@ -62,7 +62,7 @@ def main():
             frm = msg.get("from", {})
             when = datetime.now(timezone(timedelta(hours=7))).strftime("%d.%m.%Y %H:%M:%S")
             user = "@" + frm["username"] if frm.get("username") else ""
-            rows += [[when, e.lower(), user, str(frm.get("id", ""))] for e in emails]
+            rows += [[when, e.lower(), user] for e in emails]
             send(chat, "Записал в таблицу: " + ", ".join(emails))
         if rows:
             save(rows)
